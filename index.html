@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#181330">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Den sinte rusmisbrukeren &amp; GT-tyven · Sommerfest på Kjøpmannskjær</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --natt:#181330; --natt2:#251b45;
+    --kort:#241c42; --kort2:#2d2352;
+    --gull:#e8b84b; --gull-dyp:#b98a24;
+    --rose:#e4566b; --tekst:#f3eddf;
+    --dus:#b3a9d4; --linje:rgba(232,184,75,.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  html,body{height:100%;}
+  body{
+    font-family:'Outfit',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(120% 90% at 50% 0%, var(--natt2) 0%, var(--natt) 60%);
+    background-color:var(--natt);
+    color:var(--tekst); min-height:100dvh; overscroll-behavior:none;
+  }
+  .app{max-width:480px;margin:0 auto;padding:20px 20px calc(56px + env(safe-area-inset-bottom));min-height:100dvh;display:flex;flex-direction:column;}
+  .screen{display:none;flex:1;flex-direction:column;animation:inn .35s ease both;}
+  .screen.aktiv{display:flex;}
+  @keyframes inn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}
+
+  .eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gull);font-weight:600;margin-bottom:10px;}
+  h1{font-family:'Fraunces',Georgia,serif;font-weight:900;font-size:clamp(32px,8.5vw,42px);line-height:1.05;letter-spacing:-.01em;}
+  h1 .kursiv{font-style:italic;font-weight:500;color:var(--gull);}
+  h2{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:26px;line-height:1.15;margin-bottom:6px;}
+  p{font-size:15.5px;line-height:1.55;color:var(--dus);}
+  p strong,li strong{color:var(--tekst);font-weight:600;}
+
+  .kort{background:var(--kort);border:1px solid var(--linje);border-radius:18px;padding:18px;margin-top:14px;}
+  .kort.dyp{background:var(--kort2);}
+  .kortlabel{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gull);font-weight:600;margin-bottom:6px;}
+
+  .knapp{
+    display:block;width:100%;border:none;border-radius:14px;
+    padding:16px;font-family:'Outfit',sans-serif;font-size:16px;font-weight:600;
+    cursor:pointer;margin-top:16px;transition:transform .08s ease;
+  }
+  .knapp:active{transform:scale(.98);}
+  .knapp:focus-visible{outline:3px solid var(--gull);outline-offset:2px;}
+  .knapp.gull{background:linear-gradient(180deg,var(--gull),var(--gull-dyp));color:#241a05;}
+  .knapp.moerk{background:var(--kort2);color:var(--tekst);border:1px solid var(--linje);}
+  .knapp.roed{background:linear-gradient(180deg,#e4566b,#a5293c);color:#fff;}
+  .knapp:disabled{opacity:.4;}
+
+  input[type=text]{
+    width:100%;background:var(--kort);border:1px solid var(--linje);border-radius:14px;
+    padding:16px;font-size:22px;font-family:'Outfit';font-weight:600;color:var(--tekst);
+    text-align:center;letter-spacing:.25em;text-transform:uppercase;outline:none;
+  }
+  input[type=text]:focus{border-color:var(--gull);}
+  .kodehint{font-size:12px;color:var(--dus);margin-top:8px;text-align:center;}
+
+  .navnegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;}
+  .navn{
+    background:var(--kort);border:1px solid var(--linje);border-radius:12px;
+    padding:13px 8px;font-size:13.5px;font-weight:500;color:var(--tekst);
+    text-align:center;cursor:pointer;line-height:1.25;font-family:'Outfit';
+  }
+  .navn.valgt{background:linear-gradient(180deg,var(--gull),var(--gull-dyp));color:#241a05;font-weight:700;border-color:transparent;}
+
+  .segl{
+    width:150px;height:150px;margin:26px auto 10px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #f4cf7a, var(--gull) 45%, var(--gull-dyp) 100%);
+    box-shadow:0 8px 40px rgba(232,184,75,.35), inset 0 -6px 14px rgba(0,0,0,.25), inset 0 4px 10px rgba(255,255,255,.35);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:relative;color:#241a05;
+    animation:seglpuls 3s ease-in-out infinite;
+  }
+  @keyframes seglpuls{0%,100%{box-shadow:0 8px 40px rgba(232,184,75,.35), inset 0 -6px 14px rgba(0,0,0,.25), inset 0 4px 10px rgba(255,255,255,.35);}50%{box-shadow:0 8px 55px rgba(232,184,75,.6), inset 0 -6px 14px rgba(0,0,0,.25), inset 0 4px 10px rgba(255,255,255,.35);}}
+  .segl::after{content:"";position:absolute;inset:10px;border-radius:50%;border:2px dashed rgba(60,40,5,.4);}
+  .segl .symbol{font-size:54px;line-height:1;}
+  .segl .ktrl{font-family:'Fraunces',serif;font-weight:900;font-size:22px;margin-top:2px;}
+  .segl-tekst{text-align:center;font-size:13px;color:var(--dus);margin-top:8px;}
+
+  .hold{
+    position:relative;border-radius:18px;overflow:hidden;margin-top:16px;
+    border:1px solid var(--linje);
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  }
+  .hold:focus-visible{outline:3px solid var(--gull);outline-offset:2px;}
+  .hold .skjult{background:var(--kort2);padding:40px 20px;text-align:center;}
+  .hold .skjult .laas{font-size:34px;}
+  .hold .skjult p{margin-top:8px;font-size:14px;}
+  .hold .innhold{display:none;padding:28px 20px;text-align:center;min-height:170px;}
+  .hold.viser .skjult{display:none;}
+  .hold.viser .innhold{display:block;animation:avdekk .25s ease both;}
+  @keyframes avdekk{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:scale(1);}}
+  .rolle-navn{font-family:'Fraunces',serif;font-weight:900;font-size:30px;margin:6px 0;line-height:1.1;}
+  .rolle-royal{background:linear-gradient(160deg,#3d3113,#26200f);}
+  .rolle-royal .rolle-navn{color:var(--gull);}
+  .rolle-rus{background:linear-gradient(160deg,#471a29,#2c0f1a);}
+  .rolle-rus .rolle-navn{color:var(--rose);}
+  .rolle-detalj{font-size:14.5px;color:var(--dus);line-height:1.5;max-width:300px;margin:8px auto 0;}
+  .rolle-detalj strong{color:var(--tekst);}
+
+  .rundeliste{list-style:none;margin-top:10px;}
+  .rundeliste li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(179,169,212,.12);font-size:14.5px;color:var(--dus);line-height:1.45;}
+  .rundeliste li:last-child{border-bottom:none;}
+  .rundeliste .ikon{flex:0 0 auto;font-size:18px;}
+
+  .steg{display:flex;gap:6px;justify-content:center;margin-bottom:18px;}
+  .steg span{width:8px;height:8px;border-radius:50%;background:rgba(179,169,212,.25);}
+  .steg span.her{background:var(--gull);width:22px;border-radius:4px;}
+
+  .timer{font-family:'Fraunces',serif;font-weight:700;font-size:46px;text-align:center;color:var(--tekst);margin:6px 0 2px;font-variant-numeric:tabular-nums;}
+  .timer.roed{color:var(--rose);}
+  .timer.slutt{font-size:24px;color:var(--rose);}
+  .timerknapper{display:flex;gap:10px;}
+  .timerknapper .knapp{margin-top:10px;padding:12px;font-size:14px;}
+
+  .skaal{font-size:13px;color:var(--dus);border-left:3px solid var(--gull);padding:2px 0 2px 12px;margin-top:14px;line-height:1.5;}
+
+  .navrad{display:flex;gap:10px;margin-top:auto;padding-top:22px;}
+  .navrad .knapp{margin-top:0;}
+  .tilbake{flex:0 0 30%;}
+
+  .avsloer-resultat{text-align:center;padding:26px 16px;border-radius:18px;margin-top:14px;display:none;}
+  .avsloer-resultat.viser{display:block;}
+
+  /* PEK-nedtelling (fullskjerm) */
+  .pek-overlay{
+    position:fixed;inset:0;z-index:50;display:none;
+    align-items:center;justify-content:center;flex-direction:column;
+    background:rgba(24,19,48,.96);
+  }
+  .pek-overlay.viser{display:flex;}
+  .pek-tall{font-family:'Fraunces',serif;font-weight:900;font-size:150px;color:var(--gull);line-height:1;animation:pekpuls .7s ease both;}
+  .pek-tall.pek{font-size:78px;color:var(--rose);}
+  @keyframes pekpuls{from{opacity:0;transform:scale(1.6);}to{opacity:1;transform:scale(1);}}
+  .pek-under{color:var(--dus);font-size:15px;margin-top:16px;}
+
+  /* Konfetti */
+  .konfetti{position:fixed;top:-12px;z-index:40;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9;}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SKJERM 0: START -->
+  <section class="screen aktiv" id="s0">
+    <div class="eyebrow">Sommerfest på Kjøpmannskjær</div>
+    <h1>Den sinte <span class="kursiv">rusmisbrukeren</span></h1>
+    <p style="margin-top:12px">Hoffet er samlet på Kjøpmannskjær – men en sint rusmisbruker og GT-tyven fra Sopra Steria har sneket seg inn. To runder. To avstemninger. Finn dem før de ødelegger festen.</p>
+
+    <div class="kort">
+      <p class="kortlabel">1 · Spillkode</p>
+      <p style="font-size:13.5px;margin:6px 0 10px;">Verten finner på en kode og sier den høyt. Alle skriver inn nøyaktig samme kode.</p>
+      <input type="text" id="kode" maxlength="12" placeholder="F.EKS. SOMMER" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Spillkode">
+      <p class="kodehint">Minst 3 tegn. Mellomrom og tegn fjernes automatisk, og æ/ø/å blir ae/oe/aa – så «Kjøpmannskjær!» og «KJOEPMANNSKJAER» blir samme spill.</p>
+    </div>
+
+    <div class="kort">
+      <p class="kortlabel">2 · Hvem er du?</p>
+      <div class="navnegrid" id="navnegrid"></div>
+    </div>
+
+    <button class="knapp gull" id="startBtn" disabled onclick="startSpill()">Åpne festen</button>
+  </section>
+
+  <!-- SKJERM 1: SEGL-SJEKK -->
+  <section class="screen" id="s1">
+    <div class="steg"><span class="her"></span><span></span><span></span><span></span><span></span></div>
+    <h2>Seglsjekk</h2>
+    <p>Alle løfter mobilen og viser seglet sitt. <strong>Har alle samme symbol og samme tall?</strong> Da er dere i samme spill. Hvis ikke: gå tilbake og sjekk koden.</p>
+    <div class="segl"><span class="symbol" id="seglSymbol">🦞</span><span class="ktrl" id="seglKtrl">00</span></div>
+    <div class="segl-tekst" id="seglNavn"></div>
+    <button class="knapp moerk" id="delBtn" onclick="delLenke()" style="display:none">📲 Del lenke med koden innebygd</button>
+    <div class="navrad">
+      <button class="knapp moerk tilbake" onclick="gaaTil(0)">Tilbake</button>
+      <button class="knapp gull" onclick="gaaTil(2)">Alle har likt segl</button>
+    </div>
+  </section>
+
+  <!-- SKJERM 2: ROLLEKORT -->
+  <section class="screen" id="s2">
+    <div class="steg"><span></span><span class="her"></span><span></span><span></span><span></span></div>
+    <h2>Din hemmelige rolle</h2>
+    <p>Hold mobilen tett til deg. <strong>Trykk og hold</strong> på kortet for å se rollen din. Slipp – og den forsvinner. Ikke vis noen. Ikke si noe. Pokerfjes.</p>
+    <div class="hold" id="rolleHold">
+      <div class="skjult"><div class="laas">🔒</div><p>Trykk og hold for å avsløre</p></div>
+      <div class="innhold" id="rolleInnhold"></div>
+    </div>
+    <div class="navrad">
+      <button class="knapp moerk tilbake" onclick="gaaTil(1)">Tilbake</button>
+      <button class="knapp gull" onclick="gaaTil(3)">Jeg har sett rollen min</button>
+    </div>
+  </section>
+
+  <!-- SKJERM 3: REGLER -->
+  <section class="screen" id="s3">
+    <div class="steg"><span></span><span></span><span class="her"></span><span></span><span></span></div>
+    <h2>Slik spiller dere</h2>
+    <ul class="rundeliste">
+      <li><span class="ikon">👑</span><span>De fleste av dere er <strong>partydronninger og partykonger</strong> – hoffet som skal redde festen.</span></li>
+      <li><span class="ikon">😤</span><span><strong>Én sint rusmisbruker</strong> og <strong>én GT-tyv fra Sopra Steria</strong> 🍸 har sneket seg inn. De vet om hverandre, og i hver runde får de hvert sitt hemmelige oppdrag.</span></li>
+      <li><span class="ikon">🗳️</span><span>Etter hver runde: diskuter i 2 min, så <strong>peker alle på 3</strong>. Flest fingre = kastet ut av hoffet. Den utstemte avslører rollen sin på sin egen mobil.</span></li>
+      <li><span class="ikon">🍺</span><span>Utstemt <strong>dronning/konge</strong>: hoffet drikker 2 slurker. Utstemt <strong>rusmisbruker eller GT-tyv</strong>: hen drikker 3 og er ute av avstemningene.</span></li>
+      <li><span class="ikon">🏆</span><span>Tar dere begge på 2 runder, vinner hoffet. Hvis ikke – vinner de sinte, og det blir dyrt.</span></li>
+    </ul>
+    <div class="skaal">Drikk med måte og i eget tempo – brus og vann teller akkurat like mye i lekens ånd.</div>
+    <div class="navrad">
+      <button class="knapp moerk tilbake" onclick="gaaTil(2)">Tilbake</button>
+      <button class="knapp gull" onclick="gaaTil(4)">Start runde 1</button>
+    </div>
+  </section>
+
+  <!-- SKJERM 4-5: RUNDER (bygges av JS) -->
+  <section class="screen" id="s4"></section>
+  <section class="screen" id="s5"></section>
+
+  <!-- SKJERM 6: FINALE -->
+  <section class="screen" id="s6">
+    <div class="eyebrow">Finale · Kjøpmannskjær</div>
+    <h2>Dommen</h2>
+    <p>To runder er spilt. Verten spør høyt: <strong>«Er både rusmisbrukeren og GT-tyven kastet ut?»</strong> Velg riktig utfall:</p>
+    <button class="knapp gull" onclick="visUtfall('royal')">👑 Begge ble tatt – hoffet vinner</button>
+    <button class="knapp roed" onclick="visUtfall('rus')">😤 Minst én overlevde</button>
+    <div class="avsloer-resultat" id="utfallBoks"></div>
+    <div class="kort" style="margin-top:18px;">
+      <p class="kortlabel">Den store avsløringen</p>
+      <p style="font-size:13.5px;">Når straffen er utdelt: trykk og hold for å se hvem de var.</p>
+      <div class="hold" id="finaleHold">
+        <div class="skjult"><div class="laas">😤</div><p>Trykk og hold</p></div>
+        <div class="innhold rolle-rus" id="finaleInnhold"></div>
+      </div>
+    </div>
+    <button class="knapp moerk" onclick="nyttSpill()">Spill igjen med ny kode</button>
+  </section>
+
+</div>
+
+<!-- PEK-nedtelling -->
+<div class="pek-overlay" id="pekOverlay" aria-hidden="true">
+  <div class="pek-tall" id="pekTall">3</div>
+  <div class="pek-under" id="pekUnder">Gjør pekefingeren klar …</div>
+</div>
+
+<script>
+'use strict';
+/* ---------- Data ---------- */
+var NAVN = [
+  "Brage Fagstad","Erik Larsen Høiås","Erlend Ramberg","Hannah Høyer",
+  "Jacob Weidemann","Jostein Frandsen Råd","Julie Kobro Drangevåg",
+  "Julie Sorkmo Remøy","Nora Bouchahine","Oda Eriksen Brockstedt Olsen",
+  "Pernille Høyem Rømma","Rikke Johnsen","Stine Nilsen"
+];
+/* M = partykonge, K = partydronning – samme rekkefølge som NAVN */
+var KJONN = ["M","M","M","K","M","M","K","K","K","K","K","K","K"];
+var SEGL = ["🦞","🍓","🌞","⚓","🍾","🌊","🍒","🦀","🌻","🍉","⛵","🐚"];
+
+var RUNDER = [
+  {
+    tittel:"Skrytebølgen", tid:6,
+    oppdrag:"Gå i ring: alle sier etter tur noe fint eller morsomt om personen til venstre. Maks 20 sekunder per person.",
+    drikk:"Alle som ler høyt av et skryt: 1 slurk. Den som får det beste skrytet (rask håndsopprekning): utbringer en skål.",
+    sabotasje:[
+      "Sukk tungt og synlig rett før du skryter.",
+      "Flett ordet «syden» naturlig inn i skrytet ditt.",
+      "Skryt «ved et uhell» av feil person først, og rett deg selv.",
+      "Avslutt skrytet ditt med «… men det er vel ikke så viktig, da»."
+    ],
+    gtSabotasje:[
+      "Spør noen om du kan smake på drinken deres – midt i skryterunden.",
+      "Nevn gin, tonic eller lime naturlig i skrytet ditt.",
+      "Stå med eller hold i noen andres glass mens du skryter.",
+      "Skryt av personens drink i stedet for personen."
+    ]
+  },
+  {
+    tittel:"Skålmesteren", tid:6,
+    oppdrag:"Alle utbringer etter tur en mikro-skål på maks 10 sekunder – for hva som helst: sommeren, Kjøpmannskjær, en tilfeldig gjenstand i rommet.",
+    drikk:"Alle tar en liten slurk på hver skål. Beste skål (avstemning med applaus) deler ut 3 slurker fritt.",
+    sabotasje:[
+      "Klag på noe (varmen, musikken, glasset) rett før du skåler.",
+      "Skål for noen som ikke er i rommet.",
+      "Bruk ordet «tradisjon» i skålen din.",
+      "Hold skålen din på et annet språk enn norsk."
+    ],
+    gtSabotasje:[
+      "Skål «ved en feil» med noen andres glass.",
+      "Foreslå at alle bytter glass med sidemannen før skålen.",
+      "Nevn en konsulent, et prosjekt eller «leveransen» i skålen din.",
+      "Utbring skålen for kveldens drinker – ikke for menneskene."
+    ]
+  }
+];
+
+/* ---------- Seedet tilfeldighet ---------- */
+function xmur3(str){
+  var h=1779033703^str.length;
+  for(var i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}
+  return function(){h=Math.imul(h^(h>>>16),2246822507);h=Math.imul(h^(h>>>13),3266489909);return (h^=h>>>16)>>>0;};
+}
+function mulberry32(a){
+  return function(){a|=0;a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);
+  t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};
+}
+function normaliserKode(raa){
+  var s=(raa||"");
+  if(s.normalize) s=s.normalize('NFC'); /* iOS/Android kan kode ÆØÅ ulikt */
+  return s.toUpperCase()
+    .replace(/Æ/g,"AE").replace(/Ø/g,"OE").replace(/Å/g,"AA")
+    .replace(/[^A-Z0-9]/g,"");
+}
+function vibrer(m){ if(navigator.vibrate){ try{navigator.vibrate(m);}catch(e){} } }
+
+/* ---------- Tilstand ---------- */
+var spillet = null;
+var valgtNavn = -1;
+
+/* ---------- Oppsett ---------- */
+var grid = document.getElementById('navnegrid');
+NAVN.forEach(function(n,i){
+  var b=document.createElement('button');
+  b.type='button'; b.className='navn'; b.textContent=n;
+  b.onclick=function(){valgtNavn=i;
+    document.querySelectorAll('.navn').forEach(function(x){x.classList.remove('valgt');});
+    b.classList.add('valgt'); sjekkStart();};
+  grid.appendChild(b);
+});
+
+var kodeFelt = document.getElementById('kode');
+kodeFelt.addEventListener('input', function(){
+  var ren = normaliserKode(kodeFelt.value);
+  if(kodeFelt.value !== ren) kodeFelt.value = ren;
+  sjekkStart();
+});
+kodeFelt.addEventListener('keydown', function(e){ if(e.key==='Enter'){ kodeFelt.blur(); } });
+
+/* Kode i URL: åpner noen lenken med #KODE, er koden ferdig utfylt */
+(function(){
+  var h = normaliserKode(decodeURIComponent((location.hash||"").replace('#','')));
+  if(h.length>=3){ kodeFelt.value=h; }
+})();
+
+function sjekkStart(){
+  document.getElementById('startBtn').disabled =
+    !(normaliserKode(kodeFelt.value).length>=3 && valgtNavn>=0);
+}
+
+function royalTittel(i){return KJONN[i]==="M" ? "Partykonge" : "Partydronning";}
+
+function startSpill(){
+  var kode = normaliserKode(kodeFelt.value);
+  if(kode.length<3 || valgtNavn<0) return;
+  var rng = mulberry32(xmur3("SOMMERFEST26|"+kode)());
+  var idx = NAVN.map(function(_,i){return i;});
+  for(var i=idx.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t;}
+  var sinte=[idx[0],idx[1]].sort(function(a,b){return a-b;});
+  var segl = SEGL[Math.floor(rng()*SEGL.length)];
+  var ktrl = Math.floor(rng()*90)+10;
+  var sabIdx = RUNDER.map(function(r){return Math.floor(rng()*r.sabotasje.length);});
+  var gtSabIdx = RUNDER.map(function(r){return Math.floor(rng()*r.gtSabotasje.length);});
+  /* idx[0] og idx[1] er deterministiske på alle mobiler: første = rusmisbruker, andre = GT-tyv */
+  var rusIdx = idx[0], gtIdx = idx[1];
+  spillet={kode:kode, meg:valgtNavn, sinte:sinte, rusIdx:rusIdx, gtIdx:gtIdx, segl:segl, ktrl:ktrl, sabIdx:sabIdx, gtSabIdx:gtSabIdx};
+
+  try{ history.replaceState(null,'','#'+kode); }catch(e){}
+  document.getElementById('seglSymbol').textContent=segl;
+  document.getElementById('seglKtrl').textContent=ktrl;
+  document.getElementById('seglNavn').textContent='Kode: '+kode+'  ·  Du spiller som '+NAVN[valgtNavn];
+  var delBtn=document.getElementById('delBtn');
+  delBtn.style.display=(navigator.share||navigator.clipboard)?'block':'none';
+  byggRolle(); byggRunder(); byggFinale();
+  gaaTil(1);
+}
+
+/* Del lenke med kode innebygd (verten bruker denne) */
+function delLenke(){
+  var url = location.origin + location.pathname + '#' + (spillet?spillet.kode:'');
+  if(navigator.share){
+    navigator.share({title:'Den sinte rusmisbrukeren', text:'Bli med i leken – koden ligger i lenka:', url:url}).catch(function(){});
+  }else if(navigator.clipboard){
+    navigator.clipboard.writeText(url).then(function(){
+      var b=document.getElementById('delBtn'); var g=b.textContent;
+      b.textContent='✅ Lenke kopiert!'; setTimeout(function(){b.textContent=g;},2000);
+    }).catch(function(){});
+  }
+}
+
+/* ---------- Rollekort ---------- */
+function byggRolle(){
+  var boks = document.getElementById('rolleInnhold');
+  if(spillet.meg===spillet.rusIdx){
+    boks.className='innhold rolle-rus';
+    boks.innerHTML='<div style="font-size:36px">😤</div><div class="rolle-navn">Sint rusmisbruker</div>'+
+      '<p class="rolle-detalj">Din medsammensvorne er GT-tyven: <strong>'+NAVN[spillet.gtIdx]+'</strong>. '+
+      'Dere vinner ved å overleve begge avstemningene. I hver runde får du et hemmelig surmulingsoppdrag – løs det uten å bli avslørt.</p>';
+  }else if(spillet.meg===spillet.gtIdx){
+    boks.className='innhold rolle-rus';
+    boks.innerHTML='<div style="font-size:36px">🍸</div><div class="rolle-navn">GT-tyven fra Sopra Steria</div>'+
+      '<p class="rolle-detalj">Din medsammensvorne er rusmisbrukeren: <strong>'+NAVN[spillet.rusIdx]+'</strong>. '+
+      'Dere vinner ved å overleve begge avstemningene. I hver runde får du et hemmelig tyverioppdrag – løs det uten å bli avslørt.</p>';
+  }else{
+    boks.className='innhold rolle-royal';
+    boks.innerHTML='<div style="font-size:36px">👑</div><div class="rolle-navn">'+royalTittel(spillet.meg)+'</div>'+
+      '<p class="rolle-detalj">En sint rusmisbruker og GT-tyven fra Sopra Steria har sneket seg inn. Følg med på sukking, klaging – og alle som er litt for interessert i andres drinker. Kast dem ut av hoffet.</p>';
+  }
+}
+
+/* ---------- Runder ---------- */
+function byggRunder(){
+  var erRus = spillet.meg===spillet.rusIdx;
+  var erGt = spillet.meg===spillet.gtIdx;
+  RUNDER.forEach(function(r,ri){
+    var s=document.getElementById('s'+(4+ri));
+    var dots='<div class="steg">'+[0,1,2,3,4].map(function(d){return '<span'+(d===3+ri?' class="her"':'')+'></span>';}).join('')+'</div>';
+    var html = dots +
+      '<div class="eyebrow">Runde '+(ri+1)+' av 2</div>'+
+      '<h2>'+r.tittel+'</h2>'+
+      '<div class="kort"><p class="kortlabel">Felles oppdrag</p>'+
+      '<p style="color:var(--tekst)">'+r.oppdrag+'</p>'+
+      '<div class="skaal">'+r.drikk+'</div></div>';
+
+    if(erRus){
+      html+='<div class="hold" id="sab'+ri+'">'+
+        '<div class="skjult"><div class="laas">😤</div><p>Hemmelig oppdrag – trykk og hold</p></div>'+
+        '<div class="innhold rolle-rus"><p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);font-weight:600;">Kun for deg · rusmisbrukeren</p>'+
+        '<p class="rolle-detalj" style="font-size:16px;color:var(--tekst);margin-top:8px;">'+r.sabotasje[spillet.sabIdx[ri]]+'</p></div></div>';
+    }else if(erGt){
+      html+='<div class="hold" id="sab'+ri+'">'+
+        '<div class="skjult"><div class="laas">😤</div><p>Hemmelig oppdrag – trykk og hold</p></div>'+
+        '<div class="innhold rolle-rus"><p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);font-weight:600;">Kun for deg · GT-tyven</p>'+
+        '<p class="rolle-detalj" style="font-size:16px;color:var(--tekst);margin-top:8px;">'+r.gtSabotasje[spillet.gtSabIdx[ri]]+'</p></div></div>';
+    }else{
+      html+='<div class="hold" id="sab'+ri+'">'+
+        '<div class="skjult"><div class="laas">😤</div><p>Hemmelig oppdrag – trykk og hold</p></div>'+
+        '<div class="innhold rolle-royal"><p class="rolle-detalj" style="font-size:15px;">Ingen surmuling til deg – du er kongelig. Men hold kortet lenge nok til at ingen skjønner det. 😉</p></div></div>';
+    }
+
+    html+='<div class="timer" id="tid'+ri+'">'+r.tid+':00</div>'+
+      '<div class="timerknapper"><button type="button" class="knapp moerk" onclick="startTimer('+ri+','+r.tid+')">Start nedtelling</button>'+
+      '<button type="button" class="knapp moerk" onclick="stoppTimer('+ri+','+r.tid+')">Nullstill</button></div>'+
+      '<div class="kort dyp"><p class="kortlabel">Avstemning</p>'+
+      '<p style="font-size:14px">Når tiden er ute: diskuter i 2 minutter. Verten trykker på knappen under, og på «PEK!» <strong>peker alle samtidig</strong> på den de mistenker. Flest fingre kastes ut av hoffet. Uavgjort? Kjør pekerunden på nytt mellom de to.</p>'+
+      '<button type="button" class="knapp gull" onclick="pekNedtelling()">👉 3 – 2 – 1 – PEK! (verten trykker)</button>'+
+      '<p style="font-size:14px;margin-top:12px">Den utstemte holder inne kortet nedenfor <strong>på sin egen mobil</strong> og viser skjermen til gruppa.</p>'+
+      '<div class="hold" id="doms'+ri+'">'+
+      '<div class="skjult"><div class="laas">⚖️</div><p>Kun for den utstemte – trykk og hold</p></div>'+
+      '<div class="innhold" id="dom'+ri+'"></div></div></div>'+
+      '<div class="navrad"><button type="button" class="knapp moerk tilbake" onclick="gaaTil('+(3+ri)+')">Tilbake</button>'+
+      '<button type="button" class="knapp gull" onclick="gaaTil('+(5+ri)+')">'+(ri<1?'Neste runde':'Til finalen')+'</button></div>';
+    s.innerHTML=html;
+
+    var dom=document.getElementById('dom'+ri);
+    if(erRus){dom.className='innhold rolle-rus';
+      dom.innerHTML='<div style="font-size:36px">😤</div><div class="rolle-navn">Sint rusmisbruker!</div><p class="rolle-detalj">Avslørt og utkastet. Drikk 3 slurker og tre ut av avstemningene – men bli med på moroa.</p>';
+    }else if(erGt){dom.className='innhold rolle-rus';
+      dom.innerHTML='<div style="font-size:36px">🍸</div><div class="rolle-navn">GT-tyven fra Sopra Steria!</div><p class="rolle-detalj">Tatt på fersken. Drikk 3 slurker (av din egen drink!) og tre ut av avstemningene – men bli med på moroa.</p>';
+    }else{dom.className='innhold rolle-royal';
+      dom.innerHTML='<div style="font-size:36px">👑</div><div class="rolle-navn">'+royalTittel(spillet.meg)+'</div><p class="rolle-detalj">Uskyldig dømt! Hoffet drikker 2 slurker i skam. De sinte smiler i skjul.</p>';
+    }
+  });
+  aktiverHold();
+}
+
+/* ---------- PEK-nedtelling ---------- */
+var pekAktiv=false;
+function pekNedtelling(){
+  if(pekAktiv) return; pekAktiv=true;
+  var ov=document.getElementById('pekOverlay');
+  var tall=document.getElementById('pekTall');
+  var under=document.getElementById('pekUnder');
+  ov.classList.add('viser'); ov.setAttribute('aria-hidden','false');
+  var steg=[['3','Gjør pekefingeren klar …'],['2','Ikke se på noen …'],['1','Bestem deg …'],['PEK!','Flest fingre kastes ut!']];
+  var i=0;
+  function neste(){
+    tall.textContent=steg[i][0];
+    tall.classList.toggle('pek', steg[i][0]==='PEK!');
+    tall.style.animation='none'; void tall.offsetWidth; tall.style.animation='';
+    under.textContent=steg[i][1];
+    vibrer(steg[i][0]==='PEK!'?[80,40,80]:40);
+    i++;
+    if(i<steg.length){ setTimeout(neste,900); }
+    else{ setTimeout(function(){ov.classList.remove('viser');ov.setAttribute('aria-hidden','true');pekAktiv=false;},1600); }
+  }
+  neste();
+}
+
+/* ---------- Finale ---------- */
+function byggFinale(){
+  document.getElementById('finaleInnhold').innerHTML=
+    '<div style="font-size:36px">😤🍸</div>'+
+    '<div class="rolle-navn" style="font-size:21px">'+NAVN[spillet.rusIdx]+'</div>'+
+    '<p class="rolle-detalj" style="margin-top:0">… var den sinte rusmisbrukeren, og</p>'+
+    '<div class="rolle-navn" style="font-size:21px">'+NAVN[spillet.gtIdx]+'</div>'+
+    '<p class="rolle-detalj" style="margin-top:0">… var GT-tyven fra Sopra Steria.</p>';
+}
+function visUtfall(hvem){
+  var boks=document.getElementById('utfallBoks');
+  boks.classList.add('viser');
+  if(hvem==='royal'){
+    boks.style.background='linear-gradient(160deg,#3d3113,#26200f)';
+    boks.innerHTML='<div style="font-size:40px">👑</div><h2 style="color:var(--gull)">Hoffet vinner!</h2><p style="margin-top:6px">Rusmisbrukeren og GT-tyven bunner glasset – eller tar 5 solide slurker hver. Dronningene og kongene skåler i triumf.</p>';
+  }else{
+    boks.style.background='linear-gradient(160deg,#471a29,#2c0f1a)';
+    boks.innerHTML='<div style="font-size:40px">😤</div><h2 style="color:var(--rose)">De sinte vinner!</h2><p style="margin-top:6px">Duoen reiser seg, avslører seg – og deler ut <strong>10 slurker</strong> fritt fordelt i hoffet. GT-tyven får i tillegg smake på valgfri drink.</p>';
+  }
+  konfetti(hvem==='royal'?['#e8b84b','#f4cf7a','#f3eddf']:['#e4566b','#a5293c','#e8b84b']);
+  vibrer([60,40,60,40,120]);
+}
+
+/* ---------- Konfetti ---------- */
+function konfetti(farger){
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for(var i=0;i<70;i++){
+    var d=document.createElement('div');
+    d.className='konfetti';
+    d.style.left=(Math.random()*100)+'vw';
+    d.style.background=farger[i%farger.length];
+    d.style.animationDuration=(2.2+Math.random()*1.8)+'s';
+    d.style.animationDelay=(Math.random()*0.6)+'s';
+    d.style.transform='rotate('+(Math.random()*360)+'deg)';
+    document.body.appendChild(d);
+    (function(el){setTimeout(function(){el.remove();},5000);})(d);
+  }
+}
+
+/* ---------- Hold-inne-mekanikk (touch, mus og tastatur) ---------- */
+function aktiverHold(){
+  document.querySelectorAll('.hold').forEach(function(el){
+    if(el.dataset.klar) return; el.dataset.klar='1';
+    el.setAttribute('tabindex','0');
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label','Trykk og hold for å vise skjult innhold');
+    var t=null;
+    function vis(e){if(e.cancelable)e.preventDefault(); clearTimeout(t); t=setTimeout(function(){el.classList.add('viser');},350);}
+    function skjul(){clearTimeout(t); el.classList.remove('viser');}
+    el.addEventListener('touchstart',vis,{passive:false});
+    el.addEventListener('touchend',skjul);
+    el.addEventListener('touchcancel',skjul);
+    el.addEventListener('mousedown',vis);
+    el.addEventListener('mouseup',skjul);
+    el.addEventListener('mouseleave',skjul);
+    el.addEventListener('contextmenu',function(e){e.preventDefault();});
+    el.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault(); el.classList.add('viser');}});
+    el.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter'){el.classList.remove('viser');}});
+    el.addEventListener('blur',skjul);
+  });
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden) document.querySelectorAll('.hold.viser').forEach(function(el){el.classList.remove('viser');});
+});
+aktiverHold();
+
+/* ---------- Timer ---------- */
+var timere={};
+function startTimer(ri,min){
+  stoppTimer(ri,min,true);
+  var sek=min*60;
+  var el=document.getElementById('tid'+ri);
+  el.classList.remove('slutt');
+  el.textContent=min+':00';
+  timere[ri]=setInterval(function(){
+    sek--;
+    if(sek<=0){
+      clearInterval(timere[ri]);
+      el.textContent='Tiden er ute – diskuter og stem!';
+      el.classList.add('slutt');
+      vibrer([120,60,120]);
+      return;
+    }
+    el.textContent=Math.floor(sek/60)+':'+String(sek%60).padStart(2,'0');
+    el.classList.toggle('roed', sek<=60);
+  },1000);
+}
+function stoppTimer(ri,min,stille){
+  clearInterval(timere[ri]);
+  if(!stille){
+    var el=document.getElementById('tid'+ri);
+    el.textContent=min+':00';
+    el.classList.remove('roed','slutt');
+  }
+}
+
+/* ---------- Navigasjon ---------- */
+function gaaTil(n){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('aktiv');});
+  document.getElementById('s'+n).classList.add('aktiv');
+  window.scrollTo(0,0);
+}
+function nyttSpill(){
+  spillet=null; valgtNavn=-1;
+  kodeFelt.value='';
+  try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  document.querySelectorAll('.navn').forEach(function(x){x.classList.remove('valgt');});
+  var boks=document.getElementById('utfallBoks');
+  boks.classList.remove('viser'); boks.innerHTML='';
+  Object.keys(timere).forEach(function(k){clearInterval(timere[k]);});
+  sjekkStart(); gaaTil(0);
+}
+</script>
+</body>
+</html>
